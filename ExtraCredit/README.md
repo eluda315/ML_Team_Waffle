@@ -20,6 +20,9 @@ ExtraCredit/
 │   ├── preprocess_cells.py    # .cell files -> 104 features per file (writes DataSet/cache/)
 │   ├── mon.zip                # not included (course data)
 │   └── unmon.zip              # not included (course data)
+├── SVM/                       # SVM baseline, grid search and final test (own README)
+│   ├── README.md
+│   └── SVM_extra_credit_tuning.ipynb
 ├── results/baseline_extra_results.csv
 └── figures/                   # figure1_data_overview.png, figure2_baseline_results.png
 ```
@@ -57,6 +60,8 @@ python make_figures.py                    # -> figures/*.png
 
 Options: `python baseline_extra.py --scenarios B_join_skip41 --models RandomForest` runs a subset.
 
+The SVM experiment is a separate notebook that uses the cache from step 1; see [SVM/](SVM/README.md).
+
 ## Experimental setup
 
 ### Preprocessing
@@ -81,9 +86,9 @@ Visits (the 6 files of one page load) are split first: stratified 80:20 by site 
 
 ### Models and metrics
 
-Same as the common baseline: Logistic Regression (standardized, `max_iter = 1000`) and Random Forest (200 trees), no hyperparameter tuning. Tasks and metrics: Closed-world (95 sites, Accuracy), Open-world binary (TPR, FPR, Precision, ROC-AUC, PR-AUC), Open-world multi-class (96 labels = 95 sites + unmonitored; TPR, FPR, Precision, Accuracy).
+Baselines are the same as in the common assignment: Logistic Regression (standardized, `max_iter = 1000`) and Random Forest (200 trees), no hyperparameter tuning. An RBF SVM was additionally tuned for scenario A ([SVM/](SVM/README.md)). Tasks and metrics: Closed-world (95 sites, Accuracy), Open-world binary (TPR, FPR, Precision, ROC-AUC, PR-AUC), Open-world multi-class (96 labels = 95 sites + unmonitored; TPR, FPR, Precision, Accuracy).
 
-### Environment of the reported results
+### Environment of the LR / RF results
 
 | Item | Value |
 |---|---|
@@ -117,6 +122,16 @@ The course slides report 5.02 to 15.44% for TrafficSliver-Net against 98.20 to 9
 
 Logistic Regression results for all tasks are in the CSV.
 
+### SVM on one `split` path (scenario A)
+
+| Model | Closed accuracy | Binary ROC-AUC | Binary TPR / FPR | Multi TPR / FPR / Precision |
+|---|---|---|---|---|
+| Random Forest (for reference) | 0.0950 | 0.6589 | 0.6329 / 0.4216 | 0.0156 / 0.0101 / 0.2568 |
+| SVM baseline (`C = 10`) | 0.0870 | 0.6021 | 0.7055 / 0.5590 | 0.0045 / 0.0094 / 0.1455 |
+| SVM tuned (`C = 100`) | 0.0915 | 0.6029 | 0.6995 / 0.5499 | 0.0043 / 0.0089 / 0.1491 |
+
+The open-world SVMs were trained on 39,978 instances and Random Forest on 137,645, so those columns are not a like-for-like comparison. Details: [SVM/README.md](SVM/README.md).
+
 **Reading the numbers**
 - Removing the first 41 packets of `join` lowers the open-world binary ROC-AUC from 0.9998 to 0.9425 but barely changes closed-world accuracy (0.8618 to 0.8537): the start pattern only helps to separate monitored from unmonitored traffic.
 - For A and C the multi-class Accuracy is not informative: about half of the test files are unmonitored (49% in A, 50% in C), so predicting "unmonitored" for everything already gives about 0.5. Use TPR, FPR and Precision.
@@ -124,7 +139,7 @@ Logistic Regression results for all tasks are in the CSV.
 
 ## Limitations
 
-- No hyperparameter tuning and no features designed for split traffic; the numbers are baselines, not the best possible attack.
+- LR and RF are not tuned, the SVM search is small (scenario A only), and no features are designed for split traffic; the numbers are not the best possible attack.
 - The random split mixes different visits of the same page into train and test. A split that holds out whole sub-pages (the `url` split of the common baseline) is **not** done here, because the mapping between the file number in `NN-XXX_*.cell` and the 10 sub-pages is not given.
 - Monitored : unmonitored is 1 : 1 here (19,000 : 19,000); precision depends on this ratio. The common baseline uses a different ratio, and we have not verified whether this data comes from the same page visits as the common-assignment `.pkl` files, so the two sets of numbers should not be compared one to one.
 - After removing 41 packets, `join` is still easy to separate into monitored and unmonitored (ROC-AUC 0.94); we did not verify why (trace length and duration differ between the two groups).
