@@ -23,7 +23,7 @@ Each folder has its own README with the settings, notebooks and detailed results
 
 K is listed as closed / open-binary / open-multi.
 
-**Extra credit** (website fingerprinting against TrafficSliver, traffic splitting): [ExtraCredit/](ExtraCredit/README.md)
+**Extra credit** (website fingerprinting against TrafficSliver, traffic splitting): [ExtraCredit/](ExtraCredit/README.md), including SVM tuning in [ExtraCredit/SVM/](ExtraCredit/SVM/README.md)
 
 ## Results by model
 
