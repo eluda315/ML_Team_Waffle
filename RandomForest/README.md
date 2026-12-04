@@ -1,8 +1,12 @@
 # Random Forest Cross-Validation Experiments
 
+Random Forest for the Team Waffle website-fingerprinting project. See the [root README](../README.md) for the task definition, dataset, environment, shared preprocessing and model comparison.
+
+Notebook: [`RandomForest_CV_Final.ipynb`](RandomForest_CV_Final.ipynb). On Colab, set `COLAB_DATA_DIR` in the setup cell; locally, run it with the repository root as the working directory so that it finds `DataSet/`.
+
 ## 1. Project Scope
 
-This report documents **only the cross-validation experiment recorded in `RandomForest_CV_Final(3).ipynb`**. Results from earlier experiments and separate baseline test evaluations are intentionally excluded.
+This report documents **only the cross-validation experiment recorded in `RandomForest_CV_Final.ipynb`**. Results from earlier experiments and separate baseline test evaluations are intentionally excluded.
 
 The experiment compares five Random Forest configurations across two data splits and three classification tasks. Model selection is based on three-fold, URL-grouped cross-validation performed on each training split.
 

@@ -1,5 +1,6 @@
-```markdown
 # k-NN (+ PCA 분석) — Website Fingerprinting
+
+[← 프로젝트 메인 README](../README.md): 과제 정의, 데이터, 환경, 공통 전처리, 모델 비교
 
 Website Fingerprinting 데이터(`mon_standard.pkl`, `unmon_standard10.pkl`)에서 **k-NN**으로 세 가지 과제를 풀고, **PCA**로 특징 구조와 차원 축소 효과를 분석한 모델 페이지입니다. 팀 공통 규칙(앞 41개 패킷 제거, baseline과 같은 분할)을 따릅니다.
 
@@ -25,7 +26,6 @@ Website Fingerprinting 데이터(`mon_standard.pkl`, `unmon_standard10.pkl`)에�
 ```python
 KNeighborsClassifier(n_neighbors=5,  metric='manhattan', weights='distance')   # closed, multi
 KNeighborsClassifier(n_neighbors=11, metric='manhattan', weights='distance')   # binary
-
 ```
 
 ### 1.2 전처리
@@ -235,6 +235,3 @@ Colab에서는 `--data /content/drive/MyDrive/.../DataSet`로 경로를 지정�
 | `knn24_features.npz` | 특징 행렬 (`X`: 29000×24), 특징 이름, 라벨, URL 번호 |
 | `knn_npz_results/` | 생성되는 테스트 점수 파일 6개 |
 
-```
-
-```

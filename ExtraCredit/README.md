@@ -1,5 +1,7 @@
 # Extra credit: Website Fingerprinting against TrafficSliver (Team Waffle)
 
+[← Main project README](../README.md)
+
 Machine Learning course project, extra credit ("Break WF defenses, traffic splitting").
 TrafficSliver (Cadena et al., CCS 2020, as presented in the course introduction slides) splits one Tor connection over several entry paths, so an observer who sees only one path gets a fraction of the traffic. We apply the same website-fingerprinting classifiers as in the common assignment to the split traffic and measure how much the defense hurts the attack.
 
