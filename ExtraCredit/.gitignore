@@ -1,0 +1,11 @@
+# Course data (hundreds of MB, over GitHub's 100 MB file limit) and regenerated caches
+DataSet/*.zip
+DataSet/cache/
+
+__pycache__/
+*.pyc
+
+# The team's root .gitignore ignores "results/" and "figures/" at any depth.
+# Our result table and figures are part of this folder, so keep them.
+!results/
+!figures/
