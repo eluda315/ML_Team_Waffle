@@ -27,42 +27,42 @@ K is listed as closed / open-binary / open-multi.
 
 ## Results by model
 
-Each value is `random split / url split`. The numbers are collected from the folder READMEs and notebooks; they were not produced by a single common run, and the amount of tuning differs between models.
+All values are computed by [`final_comparison.ipynb`](final_comparison.ipynb) from the final test predictions in [`results_npz/`](results_npz/): the same test sets and the same metric code for every model. Each value is `random split / url split`. The amount of tuning differs between models.
 
 ### Closed-world
 
 | Model | Accuracy |
 |---|---|
 | Naive Bayes | 0.583 / 0.451 |
-| k-NN | 0.772 / 0.499 |
-| Random Forest ¹ | 0.876 / 0.550 |
+| k-NN | 0.773 / 0.495 |
+| Random Forest | 0.876 / 0.551 |
 | SVM | 0.843 / 0.573 |
 
 ### Open-world, binary
 
-| Model | ROC-AUC | PR-AUC | TPR | FPR | Precision |
-|---|---|---|---|---|---|
-| Naive Bayes | 0.691 / 0.698 | 0.813 / 0.814 | 0.689 / 0.706 | 0.444 / 0.443 | 0.747 / 0.752 |
-| k-NN | 0.884 / 0.817 | 0.930 / 0.890 | 0.953 / 0.889 | 0.523 / 0.519 | 0.776 / 0.765 |
-| Random Forest ¹ | 0.952 / 0.902 | 0.973 / 0.947 | 0.959 / 0.873 | 0.277 / 0.270 | 0.868 / 0.860 |
-| SVM | 0.926 / 0.884 | – | – | – | – |
+| Model | ROC-AUC | PR-AUC | TPR | FPR | Precision | TPR @ FPR 5 % |
+|---|---|---|---|---|---|---|
+| Naive Bayes | 0.691 / 0.698 | 0.813 / 0.814 | 0.689 / 0.706 | 0.444 / 0.443 | 0.747 / 0.752 | 0.238 / 0.238 |
+| k-NN | 0.886 / 0.813 | 0.929 / 0.887 | 0.953 / 0.881 | 0.518 / 0.505 | 0.778 / 0.768 | 0.574 / 0.429 |
+| Random Forest | 0.954 / 0.901 | 0.975 / 0.948 | 0.960 / 0.875 | 0.275 / 0.277 | 0.869 / 0.857 | 0.767 / 0.642 |
+| SVM | 0.926 / 0.884 | 0.955 / 0.934 | 0.929 / 0.845 | 0.253 / 0.244 | 0.875 / 0.868 | 0.673 / 0.564 |
 
-TPR, FPR and precision are at each model's default threshold. "–" means not recorded in the repository.
+TPR, FPR and precision are at each model's default threshold (SVM: decision score 0; others: probability 0.5).
 
 ### Open-world, multi-class
 
-| Model | Accuracy | TPR | FPR | Precision |
-|---|---|---|---|---|
-| Naive Bayes | 0.399 / 0.313 | 0.583 / 0.449 | 0.952 / 0.944 | 0.390 / 0.301 |
-| k-NN ² | 0.701 / 0.525 | 0.731 / 0.461 | 0.356 / 0.352 | 0.675 / 0.473 |
-| Random Forest ¹ | 0.821 / 0.616 | 0.739 / 0.424 | 0.023 / 0.019 | 0.930 / 0.808 |
-| SVM | 0.829 / 0.645 | 0.791 / 0.511 | 0.099 / 0.101 | 0.852 / 0.701 |
+| Model | Accuracy | TPR | FPR | Precision | TPR @ FPR 5 % |
+|---|---|---|---|---|---|
+| Naive Bayes | 0.399 / 0.313 | 0.583 / 0.449 | 0.952 / 0.944 | 0.390 / 0.301 | 0.258 / 0.211 |
+| k-NN | 0.705 / 0.517 | 0.738 / 0.450 | 0.358 / 0.357 | 0.680 / 0.469 | N/A |
+| Random Forest | 0.821 / 0.616 | 0.739 / 0.424 | 0.023 / 0.019 | 0.930 / 0.808 | 0.716 / 0.424 |
+| SVM | 0.819 / 0.644 | 0.761 / 0.492 | 0.070 / 0.067 | 0.868 / 0.739 | 0.685 / 0.447 |
 
-TPR counts a monitored trace as correct only if the exact site is predicted.
-
-¹ Values of the baseline Random Forest setting (`baseline.ipynb`). Cross-validation selects this setting for random closed-world and both multi-class cases. It selects other settings for url closed-world (`max_depth=40`) and open-binary (`criterion="entropy"`), whose test results are not saved in the repository.
-
-² Reported in the k-NN README; the saved outputs of `knn-model.ipynb` do not include these `K = 5` values.
+- The prediction is the class with the highest probability. For SVM this differs from `predict()`, which the SVM notebook reports (see the [SVM README](SVM/README.md)).
+- TPR counts a monitored trace as correct only if the exact site is predicted.
+- TPR @ FPR 5 % uses thresholds chosen on the test set, so that all models are compared at the same false-positive level.
+- k-NN is N/A: so many unmonitored traces get the maximum monitored probability (1.0) that no threshold gives FPR ≤ 5 %.
+- Random Forest uses the setting selected by cross-validation for each split and task, so some values differ from the baseline results below.
 
 ## Repository structure
 
@@ -70,6 +70,8 @@ TPR counts a monitored trace as correct only if the exact site is predicted.
 ├── README.md
 ├── requirements.txt
 ├── baseline.ipynb      # shared preprocessing, features, split, evaluation, baseline models
+├── final_comparison.ipynb  # metrics and figures of all four final models
+├── results_npz/        # final test predictions (4 models x 2 splits x 3 tasks)
 ├── DataSet/            # put the .pkl files here (not included)
 ├── NaiveBayes/
 ├── kNN/
@@ -119,6 +121,20 @@ jupyter notebook baseline.ipynb
 ```
 
 A full run took roughly 15 to 20 minutes on Colab. Run time depends on the hardware.
+
+## Final comparison
+
+[`final_comparison.ipynb`](final_comparison.ipynb) does not train any model. It reads the 24 files in `results_npz/`, checks that each one uses the shared test set, and writes the metric tables and three figures to `final_results/`.
+
+It rebuilds the labels and splits with the shared preprocessing, so it needs the dataset. Run it from the repository root. On Colab, set `COLAB_DATA_DIR` in the first code cell and put `results_npz/` in `/content` or next to the `DataSet` folder.
+
+| File name | Keys |
+|---|---|
+| `{model}_{random,url}_closed.npz` | `te`, `pred_te` |
+| `{model}_{random,url}_binary.npz` | `te`, `score_te` (higher = more likely monitored) |
+| `{model}_{random,url}_multi.npz` | `te`, `P_te`, `classes` |
+
+`{model}` is `NB`, `kNN`, `RF` or `SVM`; `te` is the row index in the full data of 29,000 traces. The files are produced by the notebooks in the model folders.
 
 ## Experimental setup
 

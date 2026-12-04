@@ -40,7 +40,7 @@ KNeighborsClassifier(n_neighbors=11, metric='manhattan', weights='distance')   #
 
 ### 1.3 특징 (24개)
 
-`make_knn24_npz.py`의 `trace_features()`가 추출 코드이고, 추출된 행렬은 `knn24_features.npz`에 들어 있습니다. (행 순서는 baseline의 `X_all`과 같음: Monitored URL `0~949` × 20개, 이어서 Unmonitored 10,000개)
+특징 선택 실험(`knn-model.ipynb` Chapter 9)에서 고른 24개입니다.
 
 | 그룹 | 개수 | 특징 |
 | --- | --- | --- |
@@ -50,7 +50,8 @@ KNeighborsClassifier(n_neighbors=11, metric='manhattan', weights='distance')   #
 | **F 처음·끝 30개** | 2 | `n_in_first30`, `n_in_last30` (앞 41개 제거 후 기준, 즉 원본 42~71번째 패킷 등) |
 | **O 위치 통계** | 4 | `pos_mean_in`, `pos_std_in`, `pos_mean_out`, `pos_std_out` |
 
-* 팀 baseline의 104개 특징과 다릅니다. 같은 종류의 특징(k-FP 계열)을 간략히 직접 구현한 것입니다. `knn24_features.npz`의 키: `X`(29000×24, float32), `names`, `y_multi`, `url_id`, `is_mon`.
+* 위 표는 `knn-model.ipynb` Chapter 9의 특징(자체 추출 코드) 목록입니다.
+* **팀 취합용 최종 점수**(`kNN_final_export_npz.ipynb`)는 baseline의 104개 특징에서 24개 열을 이름으로 골라 씁니다. 이때 `B` 그룹의 `burst_max_in`, `burst_max_out` 대신 `n_bursts_in`, `n_bursts_out`이 들어가므로 24개 중 2개가 위 표와 다릅니다.
 * 초당 패킷 수 그룹(`P`)도 후보였지만 선택에서 제외되었습니다(4절).
 
 ### 1.4 분할 (팀 baseline과 동일)
@@ -68,28 +69,32 @@ KNeighborsClassifier(n_neighbors=11, metric='manhattan', weights='distance')   #
 
 ### 2.1 최종 모델 (24개 특징)
 
+팀 합본 노트북 [`final_comparison.ipynb`](../final_comparison.ipynb)과 같은 값입니다. 점수 파일은 `kNN_final_export_npz.ipynb`로 만든 `results_npz/kNN_*.npz`입니다.
+
 **Closed-world**
 
 | 분할 | Accuracy (95% CI) | Macro F1 |
 | --- | --- | --- |
-| `random` | `0.772` `[0.759, 0.785]` | `0.770` |
-| `url` | `0.499` `[0.484, 0.515]` | `0.474` |
+| `random` | `0.773` `[0.759, 0.786]` | `0.772` |
+| `url` | `0.495` `[0.479, 0.511]` | `0.473` |
 
 **Open-world binary (임계값 0.5)**
 
 | 분할 | TPR | FPR | Precision | ROC-AUC (95% CI) | PR-AUC |
 | --- | --- | --- | --- | --- | --- |
-| `random` | `0.953` | `0.523` | `0.776` | `0.884` `[0.875, 0.892]` | `0.930` |
-| `url` | `0.889` | `0.519` | `0.765` | `0.817` `[0.805, 0.828]` | `0.890` |
+| `random` | `0.953` | `0.518` | `0.778` | `0.886` `[0.878, 0.895]` | `0.929` |
+| `url` | `0.881` | `0.505` | `0.768` | `0.813` `[0.802, 0.824]` | `0.887` |
 
 **Open-world multi (`n_neighbors=5`)**
 
 | 분할 | TPR | FPR | Precision | Accuracy |
 | --- | --- | --- | --- | --- |
-| `random` | `0.731` | `0.356` | `0.675` | `0.701` |
-| `url` | `0.461` | `0.352` | `0.473` | `0.525` |
+| `random` | `0.738` | `0.358` | `0.680` | `0.705` |
+| `url` | `0.450` | `0.357` | `0.469` | `0.517` |
 
-> *(참고: `n_neighbors=11`로 하면 `random`은 TPR `0.704` / FPR `0.300` / Precision `0.690` / Accuracy `0.702`, `url`은 TPR `0.447` / FPR `0.310` / Precision `0.494` / Accuracy `0.531`입니다. 오탐을 줄이고 정확도는 비슷한 대신 TPR이 낮아집니다.)*
+> *(참고, `knn-model.ipynb`의 자체 특징 추출 기준: `n_neighbors=11`로 하면 `random`은 TPR `0.704` / FPR `0.300` / Precision `0.690` / Accuracy `0.702`, `url`은 TPR `0.447` / FPR `0.310` / Precision `0.494` / Accuracy `0.531`입니다. 오탐을 줄이고 정확도는 비슷한 대신 TPR이 낮아집니다.)*
+
+> **아래 2.2~5절의 수치**는 `knn-model.ipynb`의 자체 특징 추출로 낸 실험 기록입니다. 최종 점수(2.1)와 특징이 조금 달라 값이 약간 다릅니다.
 
 ### 2.2 Open-world binary 임계값 동작점
 
@@ -176,27 +181,21 @@ Python 3, `numpy`, `pandas`, `scikit-learn`(1.x), `matplotlib`, `scipy`. (Colab 
 
 ### 6.3 두 가지 실행 방법
 
-1. **테스트 점수 파일만 만들기 (스크립트)**
-```bash
-python make_knn24_npz.py --data DataSet --out knn_npz_results
-
-```
-
-
-Colab에서는 `--data /content/drive/MyDrive/.../DataSet`로 경로를 지정합니다. 처음 한 번 특징 추출에 약 20~40초 걸립니다.
-2. **전체 실험 재현 (노트북)**
+1. **테스트 점수 파일만 만들기**
+`kNN_final_export_npz.ipynb`를 위에서부터 실행합니다. 설정 셀의 `COLAB_DATA_DIR`만 본인 경로로 고치면 됩니다. `final_npz/`에 파일 6개와 `kNN_npz.zip`이 생깁니다.
+2. **전체 실험 재현**
 `knn-model.ipynb`를 위에서부터 실행합니다. 설정 셀의 `COLAB_DATA_DIR`(또는 환경변수 `WF_DATA_DIR`)만 본인 경로로 고치면 됩니다. 교차 검증이 오래 걸리면 `N_REPEATS`를 `1`로 줄입니다.
 
-### 6.4 출력 파일 (`knn_npz_results/`)
+### 6.4 출력 파일 (레포의 [`results_npz/`](../results_npz/))
 
 | 파일 | 키 | 내용 |
 | --- | --- | --- |
-| `kNN24_{random,url}_closed.npz` | `te`, `pred_te` | Closed 테스트 샘플의 전체 인덱스(`X_all` 기준)와 예측 사이트 |
-| `kNN24_{random,url}_binary.npz` | `te`, `score_te` | Open 테스트 샘플 인덱스와 `P(Monitored)` 점수 |
-| `kNN24_{random,url}_multi.npz` | `te`, `P_te`, `classes` | Open 테스트 샘플 인덱스, 96-class 확률 행렬, 열 순서(`classes`: `-1, 0, 1, ..., 94`) |
+| `kNN_{random,url}_closed.npz` | `te`, `pred_te` | Closed 테스트 샘플의 전체 인덱스(`X_all` 기준)와 예측 사이트 |
+| `kNN_{random,url}_binary.npz` | `te`, `score_te` | Open 테스트 샘플 인덱스와 `P(Monitored)` 점수 |
+| `kNN_{random,url}_multi.npz` | `te`, `P_te`, `classes`, `pred_te` | Open 테스트 샘플 인덱스, 96-class 확률 행렬, 열 순서(`classes`: `-1, 0, 1, ..., 94`), 예측 |
 
 * `te`는 전체 29,000개 기준 인덱스입니다(`0~18,999` = Monitored, `19,000~28,999` = Unmonitored).
-* 생성한 `te`가 baseline의 `idx_te`(`url`은 `idx_te_url`)와 같은 집합임을 확인했습니다.
+* `te`가 baseline의 테스트셋과 같은지는 `final_comparison.ipynb`가 검사합니다.
 
 ---
 
@@ -218,7 +217,7 @@ Colab에서는 `--data /content/drive/MyDrive/.../DataSet`로 경로를 지정�
 ## 8. 한계와 주의
 
 * **Open-world 결과는 사이트 구분 능력으로 단정할 수 없습니다.** 팀 baseline에서 앞 41개를 제거한 뒤에도 mon/unmon 차이가 남아 있고 원인은 미확인입니다. 구조를 보는 특징(`F`, `B`, `O`)은 이 차이도 잡을 수 있습니다. trace 앞쪽 절반을 더 버리고 같은 실험을 해도 이득의 일부(Open AUC `+0.116 → +0.055`)가 남지만, Closed도 비슷한 비율(약 51%)로 줄어 원인을 가려내지는 못했습니다.
-* **처음 보는 URL에서는 성능이 크게 떨어집니다.** Closed Accuracy `0.772 → 0.499`. 기본 분할은 같은 URL의 방문이 학습에 섞여 낙관적입니다.
+* **처음 보는 URL에서는 성능이 크게 떨어집니다.** Closed Accuracy `0.773 → 0.495`. 기본 분할은 같은 URL의 방문이 학습에 섞여 낙관적입니다.
 * 최종 Test는 한 번의 고정 분할이고, 95% 구간은 Test 표본의 불확실성만 반영합니다. `1%p` 이내의 차이는 해석하지 않았습니다.
 * K, 거리, 가중치는 24개 특징에서 다시 조정하지 않았고, Open-multi는 별도로 튜닝하지 않았습니다.
 * k-NN은 모든 특징에 같은 비중으로 거리를 계산해 관련 없는 특징이 노이즈가 됩니다(예: 초당 패킷 그룹).
@@ -231,7 +230,5 @@ Colab에서는 `--data /content/drive/MyDrive/.../DataSet`로 경로를 지정�
 | 파일 | 설명 |
 | --- | --- |
 | `knn-model.ipynb` | 전체 실험 노트북 |
-| `make_knn24_npz.py` | 최종 모델(24개 특징)의 테스트 점수 `.npz` 6개 생성 스크립트 (특징 추출 코드 포함) |
-| `knn24_features.npz` | 특징 행렬 (`X`: 29000×24), 특징 이름, 라벨, URL 번호 |
-| `knn_npz_results/` | 생성되는 테스트 점수 파일 6개 |
-
+| `kNN_final_export_npz.ipynb` | 최종 설정의 테스트 점수 `.npz` 6개 생성 노트북 |
+| `../results_npz/kNN_*.npz` | 팀 합본에서 읽는 테스트 점수 파일 6개 |

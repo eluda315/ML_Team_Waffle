@@ -80,23 +80,32 @@ Steps D and E (grid search) are the slowest of steps A to E; the grids and the `
 - Locally it looks only for `DataSet/` in the working directory. Run it from the repository root, or set `DATA_DIR = Path("../DataSet")`.
 - It uses personal Drive paths to save and reuse results (`I_DRIVE_SAVE_DIR`, `I_REUSE_DIRS`). Set them to `None` / `[]` if you do not need them. Without cached step G results more models are trained.
 - The export cell writes `SVM_{random,url}_{closed,binary,multi}.npz` to `final_npz/`, zips them as `SVM_npz.zip` and, on Colab, copies them next to `I_DRIVE_SAVE_DIR`. Keys: `te` (row index in the full data of 29,000 traces), `pred_te` (closed, multi), `score_te` (binary, `decision_function`), and `P_te`, `classes`, `D_te` (multi).
-- For the multi-class task the metrics here use `predict()`. The argmax of `P_te` (`SVC(probability=True)`) agrees with it on only 94.4 % (random) and 92.9 % (url) of test traces, so metrics computed from `P_te` differ.
+- For the multi-class task this notebook uses `predict()`, while the final comparison uses the argmax of `P_te`. The argmax of `P_te` (`SVC(probability=True)`) agrees with it on only 94.4 % (random) and 92.9 % (url) of test traces, so metrics computed from `P_te` differ.
 - In the saved run (Colab, 2 workers, step G cache reused) the CV search took about 26 minutes, the test evaluation 4 minutes and the export 9 minutes.
 
 ## Results
 
-Values are from the Colab runs saved in the notebooks, except where noted. In the `url` split the intervals do not include the variation caused by which 2 subpages per site were held out.
+Values are from the Colab runs saved in the notebooks, except where noted. The main table below matches the team's [final comparison](../final_comparison.ipynb). In the `url` split the intervals do not include the variation caused by which 2 subpages per site were held out.
 
-### Final model (quantile, C = 30), from `SVM_quantile_tunning_final_eval.ipynb`
+### Final model (quantile, C = 30)
 
 | Task | Split | TPR | FPR | Precision | ROC-AUC | Accuracy |
 |---|---|---|---|---|---|---|
 | Closed-world | random | – | – | – | – | 0.8426 [0.831, 0.854] |
 | Closed-world | url | – | – | – | – | 0.5734 [0.558, 0.589] |
-| Binary | random | not recorded | not recorded | not recorded | 0.926 [0.919, 0.933] | – |
-| Binary | url | not recorded | not recorded | not recorded | 0.884 [0.875, 0.892] | – |
-| Multi-class | random | 0.7905 | 0.0985 | 0.8517 | – | 0.8288 |
-| Multi-class | url | 0.5108 | 0.1010 | 0.7005 | – | 0.6447 |
+| Binary | random | 0.9287 | 0.2530 | 0.8746 | 0.926 [0.919, 0.933] | – |
+| Binary | url | 0.8453 | 0.2435 | 0.8683 | 0.884 [0.875, 0.892] | – |
+| Multi-class | random | 0.7611 | 0.0700 | 0.8677 | – | 0.8193 |
+| Multi-class | url | 0.4918 | 0.0670 | 0.7393 | – | 0.6440 |
+
+Binary TPR, FPR and precision are at decision score 0; PR-AUC is 0.9555 (random) and 0.9336 (url).
+
+Multi-class values take the class with the highest probability in `P_te`. With `predict()`, as printed in `SVM_quantile_tunning_final_eval.ipynb`, they are:
+
+| Split | TPR | FPR | Precision | Accuracy |
+|---|---|---|---|---|
+| random | 0.7905 | 0.0985 | 0.8517 | 0.8288 |
+| url | 0.5108 | 0.1010 | 0.7005 | 0.6447 |
 
 Open-binary TPR at a fixed FPR, read from the test ROC curve (the thresholds are therefore chosen on the test set):
 
@@ -113,8 +122,8 @@ Open-binary TPR at a fixed FPR, read from the test ROC curve (the thresholds are
 | Closed-world accuracy | url | 0.5697 | 0.5732 | 0.5734 |
 | Open-binary ROC-AUC | random | 0.889 | 0.930 | 0.926 |
 | Open-binary ROC-AUC | url | 0.862 | 0.881 | 0.884 |
-| Multi-class TPR / FPR | random | 0.722 / 0.084 | 0.793 / 0.112 | 0.791 / 0.099 |
-| Multi-class TPR / FPR | url | 0.495 / 0.080 | 0.510 / 0.111 | 0.511 / 0.101 |
+| Multi-class TPR / FPR (`predict()`) | random | 0.722 / 0.084 | 0.793 / 0.112 | 0.791 / 0.099 |
+| Multi-class TPR / FPR (`predict()`) | url | 0.495 / 0.080 | 0.510 / 0.111 | 0.511 / 0.101 |
 
 The quantile transform raises open-binary AUC. Changing `C` from 100 to 30 makes little difference on the test set: AUC is 0.003 lower on the random split (95 % interval of the difference -0.006 to -0.000) and 0.002 higher on the url split (-0.000 to 0.005). The Random Forest baseline remains higher in open-binary AUC (0.952 random, 0.902 url).
 
