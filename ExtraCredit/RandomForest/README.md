@@ -35,7 +35,7 @@ Notebook: [`RF_extra_credit.ipynb`](RF_extra_credit.ipynb) (saved with its outpu
 | Task | Metric | RF untuned | RF tuned (RF_Depth20) | No defense (RF untuned, `join`) |
 |---|---|---|---|---|
 | Closed-world | Accuracy | 0.0950 | **0.1008** | 0.8537 |
-| Open-world binary | ROC-AUC | 0.6589 | **0.6725** | 0.9430 |
+| Open-world binary | ROC-AUC | 0.6589 | **0.6725** | 0.9425 |
 | Open-world binary | TPR / FPR | 0.6329 / 0.4216 | 0.6884 / 0.4654 | – |
 | Open-world multi | TPR / FPR | 0.0156 / 0.0101 | 0.0115 / 0.0015 | – |
 | Open-world multi | Precision | 0.2568 | 0.3521 | – |
