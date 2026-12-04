@@ -41,6 +41,8 @@ Naive Bayes for the Team Waffle website-fingerprinting project (closed-world, op
 | 6 – Summary | All experiments in one table and one chart |
 | 7 | Final model: train once, test on all 3 tasks × 2 splits, save the `.npz` prediction files for the team |
 
+The team comparison reads these files from [`results_npz/`](../results_npz/), renamed to `NB_{split}_{task}.npz` (see [`final_comparison.ipynb`](../final_comparison.ipynb)).
+
 LR / RF numbers in the comparison tables are taken from the team baseline notebook (not re-run here).
 
 ## How to run

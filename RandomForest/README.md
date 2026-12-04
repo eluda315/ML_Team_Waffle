@@ -4,6 +4,8 @@ Random Forest for the Team Waffle website-fingerprinting project. See the [root 
 
 Notebook: [`RandomForest_CV_Final.ipynb`](RandomForest_CV_Final.ipynb). On Colab, set `COLAB_DATA_DIR` in the setup cell; locally, run it with the repository root as the working directory so that it finds `DataSet/`.
 
+Test results of the settings selected here are in the [final comparison](../final_comparison.ipynb) and the [root README](../README.md#results-by-model); the prediction files are `results_npz/RF_*.npz`.
+
 ## 1. Project Scope
 
 This report documents **only the cross-validation experiment recorded in `RandomForest_CV_Final.ipynb`**. Results from earlier experiments and separate baseline test evaluations are intentionally excluded.

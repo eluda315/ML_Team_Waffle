@@ -6,6 +6,8 @@ cache/
 results/
 figures/
 *.npz
+# Final test predictions read by final_comparison.ipynb
+!results_npz/*.npz
 
 # Local environment and editor files
 __pycache__/
