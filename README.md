@@ -10,16 +10,75 @@ Machine Learning course project. The goal is to identify which website a user vi
 | Open-world, binary | monitored = `1`, unmonitored = `-1` | TPR, FPR, Precision, ROC-AUC, PR-AUC |
 | Open-world, multi-class | monitored = `0`–`94`, unmonitored = `-1` | TPR, FPR, Precision, Accuracy |
 
+## Models
+
+Each folder has its own README with the settings, notebooks and detailed results.
+
+| Model | Final setting (summary) | Features | How the setting was chosen | Details |
+|---|---|---|---|---|
+| Naive Bayes | drop near-duplicate features → 10 quantile bins → `CategoricalNB` | 54 (closed), 55 (open) | comparison of test results | [NaiveBayes/](NaiveBayes/README.md) |
+| k-NN | `StandardScaler` → Manhattan, distance weights, K = 5 / 11 / 5 | 24 | cross-validation on the training set | [kNN/](kNN/README.md) |
+| Random Forest | 200 trees, setting selected per split and task | 104 | URL-grouped CV on the training set | [RandomForest/](RandomForest/README.md) |
+| SVM | quantile transform → `StandardScaler` → RBF, `C = 30`, `gamma = 1/104` | 104 | URL-grouped CV on the training set (kernel: test results) | [SVM/](SVM/README.md) |
+
+K is listed as closed / open-binary / open-multi.
+
+**Extra credit** (website fingerprinting against TrafficSliver, traffic splitting): [ExtraCredit/](ExtraCredit/README.md)
+
+## Results by model
+
+Each value is `random split / url split`. The numbers are collected from the folder READMEs and notebooks; they were not produced by a single common run, and the amount of tuning differs between models.
+
+### Closed-world
+
+| Model | Accuracy |
+|---|---|
+| Naive Bayes | 0.583 / 0.451 |
+| k-NN | 0.772 / 0.499 |
+| Random Forest ¹ | 0.876 / 0.550 |
+| SVM | 0.843 / 0.573 |
+
+### Open-world, binary
+
+| Model | ROC-AUC | PR-AUC | TPR | FPR | Precision |
+|---|---|---|---|---|---|
+| Naive Bayes | 0.691 / 0.698 | 0.813 / 0.814 | 0.689 / 0.706 | 0.444 / 0.443 | 0.747 / 0.752 |
+| k-NN | 0.884 / 0.817 | 0.930 / 0.890 | 0.953 / 0.889 | 0.523 / 0.519 | 0.776 / 0.765 |
+| Random Forest ¹ | 0.952 / 0.902 | 0.973 / 0.947 | 0.959 / 0.873 | 0.277 / 0.270 | 0.868 / 0.860 |
+| SVM | 0.926 / 0.884 | – | – | – | – |
+
+TPR, FPR and precision are at each model's default threshold. "–" means not recorded in the repository.
+
+### Open-world, multi-class
+
+| Model | Accuracy | TPR | FPR | Precision |
+|---|---|---|---|---|
+| Naive Bayes | 0.399 / 0.313 | 0.583 / 0.449 | 0.952 / 0.944 | 0.390 / 0.301 |
+| k-NN ² | 0.701 / 0.525 | 0.731 / 0.461 | 0.356 / 0.352 | 0.675 / 0.473 |
+| Random Forest ¹ | 0.821 / 0.616 | 0.739 / 0.424 | 0.023 / 0.019 | 0.930 / 0.808 |
+| SVM | 0.829 / 0.645 | 0.791 / 0.511 | 0.099 / 0.101 | 0.852 / 0.701 |
+
+TPR counts a monitored trace as correct only if the exact site is predicted.
+
+¹ Values of the baseline Random Forest setting (`baseline.ipynb`). Cross-validation selects this setting for random closed-world and both multi-class cases. It selects other settings for url closed-world (`max_depth=40`) and open-binary (`criterion="entropy"`), whose test results are not saved in the repository.
+
+² Reported in the k-NN README; the saved outputs of `knn-model.ipynb` do not include these `K = 5` values.
+
 ## Repository structure
 
 ```
 ├── README.md
 ├── requirements.txt
-├── baseline.ipynb      # preprocessing, feature extraction, split, evaluation, baseline models
-└── DataSet/            # put the .pkl files here (not included)
+├── baseline.ipynb      # shared preprocessing, features, split, evaluation, baseline models
+├── DataSet/            # put the .pkl files here (not included)
+├── NaiveBayes/
+├── kNN/
+├── RandomForest/
+├── SVM/
+└── ExtraCredit/        # traffic-splitting defense experiments (own data and requirements)
 ```
 
-Running the notebook creates `cache/` (extracted features and split indices), `figures/` and `results/`. No cache files are needed in advance.
+Running the notebooks creates `cache/` (extracted features and split indices), `figures/` and `results/`. No cache files are needed in advance.
 
 ## Dataset
 
@@ -31,6 +90,8 @@ The dataset is provided by the course and is not included in this repository.
 | `unmon_standard10.pkl` | unmonitored sites | 10,000 |
 
 ## How to run
+
+The steps below run the shared baseline. For the model notebooks, see the README in each folder.
 
 ### Option A: Google Colab (used for the reported results)
 
@@ -61,7 +122,7 @@ A full run took roughly 15 to 20 minutes on Colab. Run time depends on the hardw
 
 ## Experimental setup
 
-### Environment of the reported results
+### Environment of the baseline results
 
 | Item | Value |
 |---|---|
