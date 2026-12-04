@@ -2,8 +2,6 @@
 
 Naive Bayes for the Team Waffle website-fingerprinting project (closed-world, open-world binary, open-world multi-class). See the [main project README](../README.md) for the task definition, dataset, environment and the shared preprocessing.
 
-Author: Kyaw May Kha Mon
-
 ## Final model
 
 | Item | Value |
