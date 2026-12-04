@@ -55,8 +55,6 @@ The dataset (`mon_standard.pkl`, `unmon_standard10.pkl`) is not in the repositor
 2. Open `NB_experiments.ipynb` in Colab, select **Runtime > Run all** and allow Drive access.
 3. Section 7 saves the 6 prediction files to `MyDrive/NB_final_npz`.
 
-The prediction files from the reported run (`NaiveBayes_{random,url}_{closed,binary,multi}.npz`) are shared here (not in the repository, `.npz` is git-ignored): https://drive.google.com/drive/folders/1rBsSAbUVVmu1LdzD4nGDKiAtJ7nkquKK?usp=sharing
-
 ### Local
 
 Not tested for this notebook (all reported results come from Colab). The notebook includes the paths for a local run:
