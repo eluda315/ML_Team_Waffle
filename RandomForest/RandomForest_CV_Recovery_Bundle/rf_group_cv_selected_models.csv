@@ -1,0 +1,7 @@
+split,task,selected_candidate,selection_metric,cv_mean,cv_std,mean_fit_sec,selected_overrides
+random,closed,RF_Baseline,accuracy,0.4926966666666667,0.018844379356543775,43.43333333333334,{}
+random,open_binary,RF_Entropy,average_precision,0.9372733333333333,0.0044384043679383265,45.23333333333333,"{""criterion"": ""entropy""}"
+random,open_multi,RF_Baseline,accuracy,0.5940833333333333,0.023904213715019714,75.53333333333333,{}
+url,closed,RF_Depth40,accuracy,0.49108666666666667,0.024969029483208453,41.1,"{""max_depth"": 40}"
+url,open_binary,RF_Entropy,average_precision,0.9382833333333332,0.0038110409776507476,44.56666666666666,"{""criterion"": ""entropy""}"
+url,open_multi,RF_Baseline,accuracy,0.5797866666666667,0.004322202370705592,73.03333333333335,{}
